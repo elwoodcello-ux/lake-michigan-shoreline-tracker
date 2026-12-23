@@ -1,1 +1,39 @@
-# lake-michigan-shoreline-tracker
+# Lake Michigan Shoreline Tracker
+
+Measuring how far the West Michigan shoreline moved as Lake Michigan
+rose from 2013 to 2020, using satellite imagery and Google Earth Engine.
+
+**Status:** early prototype
+
+## First result
+
+Along 6.7 km of shoreline north of Holland State Park, the waterline moved
+inland an average of about 52 m between summer 2013 and summer 2020.
+
+![Red pixels were land in 2013 and water in 2020](images/first-result.png)
+
+*Red: land in 2013, water in 2020. Yellow: the stretch I measured. The
+scattered red inland is outside that stretch and isn't counted.*
+
+This is a rough estimate: one Landsat image per year, counted in whole
+30 m pixels. It measures waterline position, so it includes flooding as
+well as erosion.
+
+## How it works
+
+1. Pick the least cloudy summer Landsat 8 image for each year
+2. Classify land and water with a water index (green vs. shortwave infrared)
+3. Find pixels that were land in 2013 and water in 2020
+4. Divide the flooded area by the shoreline length
+
+The code is in [`explore/first-look.js`](explore/first-look.js) and runs in
+the [Earth Engine Code Editor](https://code.earthengine.google.com).
+
+
+
+## Next steps
+
+- Use many images per year instead of one
+- Sub-pixel waterline detection
+- Compare against published measurements
+- Public map with a year slider
