@@ -9,7 +9,7 @@ rose from 2013 to 2020, using satellite imagery and Google Earth Engine.
 
 I grew up on this beach. In high school I was out there surfing almost every chance I got. Before that I spent my summers playing on the dunes and sailing on Lake Macatawa.
 
-Then the water came up in 2019 and 2020. I watched the beach shrink until there was barely room to throw a frisbee. The stairs down to a dock on Macatawa washed out, and a boat launch near downtown went underwater.
+Then the water came up in 2019 and 2020. I watched the beach shrink until there was barely room to go on walks. The stairs down to a dock on Macatawa washed out, and a boat launch near downtown went underwater.
 
 This project is my way of measuring what we lost, and seeing how satellite tracking could help protect the shoreline going forward.
 
@@ -37,7 +37,13 @@ well as erosion.
 The code is in [`explore/first-look.js`](explore/first-look.js) and runs in
 the [Earth Engine Code Editor](https://code.earthengine.google.com).
 
+## A bug I hit
 
+My first map showed a huge red block in the middle of the lake, as if deep water had been dry land in 2013.
+
+I checked a pixel there. Its green value was 0.021 and its infrared value was 0.029. Both are close to zero, but my water index only compares the two, so the slightly higher infrared made it look like land.
+
+I fixed it by adding a second check: a pixel only counts as land in 2013 if its infrared value is above 0.05. The block disappeared and the shoreline stayed.
 
 ## Next steps
 
