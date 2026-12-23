@@ -5,6 +5,14 @@ rose from 2013 to 2020, using satellite imagery and Google Earth Engine.
 
 **Status:** early prototype
 
+## Why I'm building this
+
+I grew up on this beach. In high school I was out there surfing almost every chance I got. Before that I spent my summers playing on the dunes and sailing on Lake Macatawa.
+
+Then the water came up in 2019 and 2020. I watched the beach shrink until there was barely room to throw a frisbee. The stairs down to a dock on Macatawa washed out, and a boat launch near downtown went underwater.
+
+This project is my way of measuring what we lost, and seeing how satellite tracking could help protect the shoreline going forward.
+
 ## First result
 
 Along 6.7 km of shoreline north of Holland State Park, the waterline moved
