@@ -5,13 +5,20 @@ ee.Initialize(project="shoreline-tracker")
 holland = ee.Geometry.Point([-86.21, 42.80])
 
 
+def mask_clouds(img):
+    """Hide pixels that Landsat flagged as cloud, haze or shadow."""
+    clear = img.select("QA_PIXEL").bitwiseAnd(0b11111).eq(0)
+    return img.updateMask(clear)
+
+
 def get_image(year):
-    """Least cloudy summer Landsat 8 image for one year."""
+    """Median of the clear summer Landsat 8 pixels for one year."""
     return (
         ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
         .filterBounds(holland)
         .filterDate(f"{year}-06-01", f"{year}-09-30")
-        .filter(ee.Filter.lt("CLOUD_COVER", 10))
+        .filter(ee.Filter.lt("CLOUD_COVER", 60))
+        .map(mask_clouds)
         .median()
         .select(["SR_B4", "SR_B3", "SR_B2", "SR_B6"])
         .multiply(0.0000275)
@@ -25,23 +32,36 @@ def water_index(img):
 
 
 img_2013 = get_image(2013)
-img_2020 = get_image(2020)
 
 # Land in 2013 also has to be bright in infrared, or deep water sneaks in
 land_2013 = water_index(img_2013).lt(0).And(img_2013.select("SR_B6").gt(0.05))
-water_2020 = water_index(img_2020).gt(0)
-flooded = land_2013.And(water_2020)
 
 strip = ee.Geometry.Rectangle([-86.220, 42.785, -86.207, 42.845])
-area = ee.Number(
-    flooded.multiply(ee.Image.pixelArea())
-    .rename("area")
-    .reduceRegion(reducer=ee.Reducer.sum(), geometry=strip, scale=30)
-    .get("area")
-)
 coast_length = ee.Geometry.LineString([[-86.21, 42.785], [-86.21, 42.845]]).length()
-retreat = area.divide(coast_length)
 
-print(f"Flooded area:    {area.getInfo():,.1f} m²")
-print(f"Coast length:    {coast_length.getInfo():,.1f} m")
-print(f"Average retreat: {retreat.getInfo():.1f} m")
+
+def measure(year):
+    """Average retreat in meters from 2013 to the given year."""
+    water = water_index(get_image(year)).gt(0)
+    flooded = land_2013.And(water)
+    area = ee.Number(
+        flooded.multiply(ee.Image.pixelArea())
+        .rename("area")
+        .reduceRegion(reducer=ee.Reducer.sum(), geometry=strip, scale=30)
+        .get("area")
+    )
+    return area.divide(coast_length).getInfo()
+
+
+def coverage(year):
+    """Percent of the study strip with at least one clear pixel."""
+    seen = get_image(year).select("SR_B3").mask().rename("seen")
+    share = seen.reduceRegion(
+        reducer=ee.Reducer.mean(), geometry=strip, scale=30
+    ).get("seen")
+    return ee.Number(share).multiply(100).getInfo()
+    
+
+
+for year in range(2013, 2026):
+    print(f"{year}: {measure(year):.1f} m, saw {coverage(year):.1f}%")
