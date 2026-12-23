@@ -17,7 +17,7 @@ def get_image(year):
         ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
         .filterBounds(holland)
         .filterDate(f"{year}-06-01", f"{year}-09-30")
-        .filter(ee.Filter.lt("CLOUD_COVER", 60))
+        .filter(ee.Filter.lt("CLOUD_COVER", 80))
         .map(mask_clouds)
         .median()
         .select(["SR_B4", "SR_B3", "SR_B2", "SR_B6"])
@@ -64,4 +64,9 @@ def coverage(year):
 
 
 for year in range(2013, 2026):
-    print(f"{year}: {measure(year):.1f} m, saw {coverage(year):.1f}%")
+    seen = coverage(year)
+    if seen < 90:
+        print(f"{year}: not enough data, only saw {seen:.1f}%")
+    else:
+        print(f"{year}: {measure(year):.1f} m, saw {seen:.1f}%")
+
