@@ -13,29 +13,31 @@ Then the water came up in 2019 and 2020. I watched the beach shrink until there 
 
 This project is my way of measuring what we lost, and seeing how satellite tracking could help protect the shoreline going forward.
 
-## First result
+## Results
 
-Along 6.7 km of shoreline north of Holland State Park, the waterline moved
-inland an average of about 52 m between summer 2013 and summer 2020.
+![Line chart of average shoreline retreat near Holland, Michigan, by summer from 2013 to 2025](images/retreat-by-year.png)
 
-![Red pixels were land in 2013 and water in 2020](images/first-result.png)
+Along 6.7 km of shoreline north of Holland State Park, the waterline moved inland about 47 m between summer 2013 and summer 2020. By 2025 about half of that had come back.
 
-*Red: land in 2013, water in 2020. Yellow: the stretch I measured. The
-scattered red inland is outside that stretch and isn't counted.*
+2015 is missing because clouds hid two thirds of the shoreline all summer.
 
-This is a rough estimate: one Landsat image per year, counted in whole
-30 m pixels. It measures waterline position, so it includes flooding as
-well as erosion.
+These numbers measure where the waterline is, so they include flooding as well as erosion. They're still a rough estimate, because each Landsat pixel is 30 m wide.
+
+My first version used one image per year and got 52 m. This is the map from that version:
+
+![Map with red pixels along the Holland shoreline that were land in 2013 and water in 2020](images/first-result.png)
 
 ## How it works
 
-1. Pick the least cloudy summer Landsat 8 image for each year
-2. Classify land and water with a water index (green vs. shortwave infrared)
-3. Find pixels that were land in 2013 and water in 2020
-4. Divide the flooded area by the shoreline length
+1. Take every summer Landsat 8 image under 80% cloud cover and hide the cloudy pixels
+2. Combine each summer into one image using the median
+3. Classify land and water with a water index (green vs. shortwave infrared)
+4. Find pixels that were land in 2013 and water in the later year
+5. Divide the flooded area by the shoreline length
 
-The code is in [`explore/first-look.js`](explore/first-look.js) and runs in
-the [Earth Engine Code Editor](https://code.earthengine.google.com).
+A year is skipped if less than 90% of the study area was visible.
+
+The code is in [`explore/first_look.py`](explore/first_look.py). The original Earth Engine version is in [`explore/first-look.js`](explore/first-look.js).
 
 ## A bug I hit
 
@@ -47,7 +49,7 @@ I fixed it by adding a second check: a pixel only counts as land in 2013 if its 
 
 ## Next steps
 
-- Use many images per year instead of one
+- Add Landsat 5 and 7 to go back to 1984
 - Sub-pixel waterline detection
 - Compare against published measurements
 - Public map with a year slider

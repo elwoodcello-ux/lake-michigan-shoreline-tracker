@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import ee
 
 ee.Initialize(project="shoreline-tracker")
@@ -63,10 +64,27 @@ def coverage(year):
     
 
 
+
+years = []
+retreats = []
+
 for year in range(2013, 2026):
     seen = coverage(year)
+    years.append(year)
     if seen < 90:
         print(f"{year}: not enough data, only saw {seen:.1f}%")
+        retreats.append(None)
     else:
-        print(f"{year}: {measure(year):.1f} m, saw {seen:.1f}%")
+        retreat = measure(year)
+        print(f"{year}: {retreat:.1f} m, saw {seen:.1f}%")
+        retreats.append(retreat)
 
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.plot(years, retreats, marker="o", color="#1f5f8b", linewidth=2)
+ax.set_title("Shoreline retreat near Holland, MI since 2013", loc="left")
+ax.set_ylabel("Average retreat (m)")
+ax.set_xticks(years)
+ax.set_ylim(bottom=0)
+ax.spines[["top", "right"]].set_visible(False)
+ax.annotate("2015: too cloudy", (2015, 1), ha="center", color="gray")
+fig.savefig("images/retreat-by-year.png", dpi=200, bbox_inches="tight")
