@@ -22,6 +22,10 @@ The waterline was farthest inland in 1986, at about 57 m, with smaller peaks of 
 
 1995 is missing because clouds hid too much of the study area.
 
+This map is from my first version, which used one image per year. Red pixels were land in 2013 and water in 2020, and the yellow box is the study area.
+
+![Map with red pixels along the Holland shoreline that were land in 2013 and water in 2020](images/first-result.png)
+
 These numbers measure where the waterline is, so they include flooding as well as erosion. Each Landsat pixel is 30 m wide, so I wouldn't read much into changes of 10 m or less.
 
 ## How it works
@@ -40,8 +44,7 @@ The code is in [`explore/first_look.py`](explore/first_look.py). My first versio
 
 Adding Landsat 7 filled in 2015, but it also pushed 2021 to 2023 up by 5 to 7 m. I measured each satellite separately to find out why. They were about 1 m apart in 2019, and by 2023 they were 17 m apart.
 
-Landsat 7 made its last orbit adjustment in early 2017 and drifted to earlier passes after that. I now only use it through 2016.
-The code is in [`explore/first_look.py`](explore/first_look.py). The original Earth Engine version is in [`explore/first-look.js`](explore/first-look.js).
+Landsat 7 made its last orbit adjustment in early 2017 and drifted to earlier passes after that. I now only use it through 2016. The original Earth Engine version is in [`explore/first-look.js`](explore/first-look.js).
 
 ## A bug I hit
 
