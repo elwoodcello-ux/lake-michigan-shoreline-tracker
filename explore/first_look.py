@@ -85,10 +85,10 @@ def coverage(year):
 years = []
 retreats = []
 
-for year in range(2013, 2026):
+for year in range(1984, 2026):
     seen = coverage(year)
     years.append(year)
-    if seen < 90:
+    if seen < 95:
         print(f"{year}: not enough data, only saw {seen:.1f}%")
         retreats.append(None)
     else:
@@ -96,12 +96,13 @@ for year in range(2013, 2026):
         print(f"{year}: {retreat:.1f} m, saw {seen:.1f}%")
         retreats.append(retreat)
 
-fig, ax = plt.subplots(figsize=(9, 5))
-ax.plot(years, retreats, marker="o", color="#1f5f8b", linewidth=2)
-ax.set_title("Shoreline retreat near Holland, MI since 2013", loc="left")
+fig, ax = plt.subplots(figsize=(10, 5))
+ax.plot(years, retreats, marker="o", markersize=4, color="#1f5f8b", linewidth=2)
+ax.set_title("How far inland the waterline was near Holland, MI, compared with 2013", loc="left")
 ax.set_ylabel("Average retreat (m)")
-ax.set_xticks(years)
-ax.set_ylim(bottom=0)
+ax.set_xticks(range(1985, 2026, 5))
+ax.set_ylim(0, 65)
 ax.spines[["top", "right"]].set_visible(False)
-ax.annotate("2015: too cloudy", (2015, 1), ha="center", color="gray")
+for year in [1986, 1997, 2020]:
+    ax.annotate(str(year), (year, retreats[years.index(year)] + 2), ha="center")
 fig.savefig("images/retreat-by-year.png", dpi=200, bbox_inches="tight")
