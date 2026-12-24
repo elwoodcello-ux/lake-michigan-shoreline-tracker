@@ -40,7 +40,14 @@ def water_index(img):
     return img.max(0.0001).normalizedDifference(["green", "swir"])
 
 
+def is_land(img):
+    """Land has a negative water index and is bright in infrared."""
+    # Without the infrared check, deep water can look like land
+    return water_index(img).lt(0).And(img.select("swir").gt(0.05))
+
+
 img_2013 = get_image(2013)
+land_2013 = is_land(img_2013)
 
 # Land in 2013 also has to be bright in infrared, or deep water sneaks in
 land_2013 = water_index(img_2013).lt(0).And(img_2013.select("swir").gt(0.05))
