@@ -48,6 +48,7 @@ def is_land(img):
 
 img_2013 = get_image(2013)
 land_2013 = is_land(img_2013)
+water_2013 = water_index(img_2013).gt(0)
 
 # Land in 2013 also has to be bright in infrared, or deep water sneaks in
 land_2013 = water_index(img_2013).lt(0).And(img_2013.select("swir").gt(0.05))
@@ -57,11 +58,12 @@ coast_length = ee.Geometry.LineString([[-86.21, 42.785], [-86.21, 42.845]]).leng
 
 
 def measure(year):
-    """Average retreat in meters from 2013 to the given year."""
-    water = water_index(get_image(year)).gt(0)
-    flooded = land_2013.And(water)
+    """Average net retreat in meters from 2013 to the given year."""
+    img = get_image(year)
+    flooded = land_2013.And(water_index(img).gt(0))
+    gained = water_2013.And(is_land(img))
     area = ee.Number(
-        flooded.multiply(ee.Image.pixelArea())
+        flooded.subtract(gained).multiply(ee.Image.pixelArea())
         .rename("area")
         .reduceRegion(reducer=ee.Reducer.sum(), geometry=strip, scale=30)
         .get("area")
