@@ -12,19 +12,27 @@ def mask_clouds(img):
     return img.updateMask(clear)
 
 
-def get_image(year):
-    """Median of the clear summer Landsat 8 pixels for one year."""
+def load(satellite, green, swir, year):
+    """One satellite's clear summer images, with bands renamed."""
     return (
-        ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+        ee.ImageCollection(f"LANDSAT/{satellite}/C02/T1_L2")
         .filterBounds(holland)
         .filterDate(f"{year}-06-01", f"{year}-09-30")
         .filter(ee.Filter.lt("CLOUD_COVER", 80))
         .map(mask_clouds)
-        .median()
-        .select(["SR_B3", "SR_B6"], ["green", "swir"])
-        .multiply(0.0000275)
-        .add(-0.2)
+        .select([green, swir], ["green", "swir"])
     )
+
+
+def get_image(year):
+    """Median of the clear summer pixels from every usable satellite."""
+    images = load("LC08", "SR_B3", "SR_B6", year).merge(
+        load("LT05", "SR_B2", "SR_B5", year)
+    )
+    # Landsat 7's orbit drifted after early 2017
+    if year <= 2016:
+        images = images.merge(load("LE07", "SR_B2", "SR_B5", year))
+    return images.median().multiply(0.0000275).add(-0.2)
 
 
 def water_index(img):
