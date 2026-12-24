@@ -21,7 +21,7 @@ def get_image(year):
         .filter(ee.Filter.lt("CLOUD_COVER", 80))
         .map(mask_clouds)
         .median()
-        .select(["SR_B4", "SR_B3", "SR_B2", "SR_B6"])
+        .select(["SR_B3", "SR_B6"], ["green", "swir"])
         .multiply(0.0000275)
         .add(-0.2)
     )
@@ -29,13 +29,13 @@ def get_image(year):
 
 def water_index(img):
     """Above 0 means water, below 0 means land."""
-    return img.max(0.0001).normalizedDifference(["SR_B3", "SR_B6"])
+    return img.max(0.0001).normalizedDifference(["green", "swir"])
 
 
 img_2013 = get_image(2013)
 
 # Land in 2013 also has to be bright in infrared, or deep water sneaks in
-land_2013 = water_index(img_2013).lt(0).And(img_2013.select("SR_B6").gt(0.05))
+land_2013 = water_index(img_2013).lt(0).And(img_2013.select("swir").gt(0.05))
 
 strip = ee.Geometry.Rectangle([-86.220, 42.785, -86.207, 42.845])
 coast_length = ee.Geometry.LineString([[-86.21, 42.785], [-86.21, 42.845]]).length()
@@ -56,7 +56,7 @@ def measure(year):
 
 def coverage(year):
     """Percent of the study strip with at least one clear pixel."""
-    seen = get_image(year).select("SR_B3").mask().rename("seen")
+    seen = get_image(year).select("green").mask().rename("seen")
     share = seen.reduceRegion(
         reducer=ee.Reducer.mean(), geometry=strip, scale=30
     ).get("seen")
