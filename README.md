@@ -2,7 +2,7 @@
 
 Measuring how the West Michigan shoreline has moved since 1984, using satellite imagery and Google Earth Engine.
 
-**Status:** early prototype
+**Status:** Working prototype, 1984 to 2025
 
 ## Why I'm building this
 
